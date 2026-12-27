@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.quartzzworkss/us-federal-govcon-bids-api",
+  "description": "Live US federal RFPs (SAM.gov), incumbent awards (USAspending.gov) & federal grants (Grants.gov) wit",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/quartzzworkss/quartzworks-mcp-hub",
+    "source": "github"
+  },
+  "websiteUrl": "https://apify.com/quartzworks/us-federal-govcon-bids-api",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://quartzworks--us-federal-govcon-bids-api.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <YOUR_APIFY_API_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

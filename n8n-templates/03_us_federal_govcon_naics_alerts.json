@@ -1,0 +1,145 @@
+{
+  "name": "Daily US Federal GovCon RFP Alerts by NAICS Code to Slack",
+  "nodes": [
+    {
+      "id": "note-govcon",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -180
+      ],
+      "parameters": {
+        "content": "## Daily US Federal GovCon RFP Alerts (SAM.gov)\n\n1. Add an **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_API_TOKEN`).\n2. Customize `naicsCodes` (e.g. `541511` Custom Programming, `541512` Systems Design) and `keywords`.\n3. Connect Slack in **Notify GovCon Channel**.\n\nUses `onlyNew: true` so your team receives only newly posted federal solicitations.",
+        "width": 460,
+        "height": 250
+      }
+    },
+    {
+      "id": "trigger-govcon",
+      "name": "Daily Schedule (09:00 UTC)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        140
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-govcon-rfps",
+      "name": "Fetch New Federal RFPs (SAM.gov)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/quartzworks~us-federal-govcon-bids-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"bulk_csv_scan\",\n  \"naicsCodes\": [\n    \"541511\",\n    \"541512\",\n    \"541519\"\n  ],\n  \"keywords\": [\n    \"cloud\",\n    \"cybersecurity\",\n    \"software\"\n  ],\n  \"onlyNew\": true,\n  \"stateKey\": \"n8n-daily-govcon-it\",\n  \"maxItems\": 50\n}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "if-has-notice",
+      "name": "Filter Valid Notice",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        540,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.notice_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "slack-govcon",
+      "name": "Notify GovCon Channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "mode": "name",
+          "value": "#govcon-rfps"
+        },
+        "text": "={{ 'New Federal RFP [' + ($json.naics_code || 'N/A') + ']: ' + $json.title + ' | Agency: ' + $json.agency + ' | Due: ' + ($json.response_deadline || 'TBD') + ' \u2014 ' + $json.url }}"
+      }
+    }
+  ],
+  "connections": {
+    "Daily Schedule (09:00 UTC)": {
+      "main": [
+        [
+          {
+            "node": "Fetch New Federal RFPs (SAM.gov)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New Federal RFPs (SAM.gov)": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Notice": {
+      "main": [
+        [
+          {
+            "node": "Notify GovCon Channel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

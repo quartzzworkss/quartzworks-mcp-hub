@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.quartzzworkss/multi-ats-live-jobs-api",
+  "description": "Live hiring data across 7 ATS platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Person",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/quartzzworkss/quartzworks-mcp-hub",
+    "source": "github"
+  },
+  "websiteUrl": "https://apify.com/quartzworks/multi-ats-live-jobs-api",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://quartzworks--multi-ats-live-jobs-api.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <YOUR_APIFY_API_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

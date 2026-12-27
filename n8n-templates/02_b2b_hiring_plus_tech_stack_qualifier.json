@@ -1,0 +1,170 @@
+{
+  "name": "B2B Lead Qualifier: Live Hiring Signals + Website Tech Stack to Google Sheets",
+  "nodes": [
+    {
+      "id": "note-combo",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -180
+      ],
+      "parameters": {
+        "content": "## B2B Outbound Qualifier (Multi-ATS Jobs + Website Tech Stack)\n\n1. Add an **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_API_TOKEN`).\n2. Connect Google Sheets in **Append Qualified Lead**.\n3. Workflow pulls live AI/Backend hiring companies from **Multi-ATS Live Jobs API**, extracts their domains, enriches their live DNS + HTTP stack with **Website Tech Stack & DNS Detector API**, and logs qualified accounts to Google Sheets.",
+        "width": 480,
+        "height": 260
+      }
+    },
+    {
+      "id": "trigger-weekly",
+      "name": "Weekly Schedule (Monday 09:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        140
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-multi-ats",
+      "name": "1. Fetch Hiring Companies (Multi-ATS)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/quartzworks~multi-ats-live-jobs-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keywords\": [\n    \"python\",\n    \"backend\",\n    \"ai engineer\"\n  ],\n  \"remoteOnly\": true,\n  \"maxItems\": 30\n}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "code-extract-domains",
+      "name": "2. Extract Unique Company Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        140
+      ],
+      "parameters": {
+        "jsCode": "const seen = new Set();\nfor (const item of $input.all()) {\n  const raw = item.json.company_url || item.json.url || '';\n  try {\n    const host = new URL(raw).hostname.replace(/^www\\./, '');\n    if (host && !host.includes('greenhouse.io') && !host.includes('lever.co') && !host.includes('ashbyhq.com')) {\n      seen.add(host);\n    }\n  } catch (_) {}\n}\nconst domains = Array.from(seen).slice(0, 25);\nreturn [{ json: { domains } }];"
+      }
+    },
+    {
+      "id": "http-tech-stack",
+      "name": "3. Enrich Live Tech Stack & DNS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/quartzworks~direct-tech-stack-dns-detector/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, includeDns: true, includeHttp: true, maxItems: 25 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "sheets-append",
+      "name": "4. Append Qualified Lead to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1060,
+        140
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Qualified Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Schedule (Monday 09:00)": {
+      "main": [
+        [
+          {
+            "node": "1. Fetch Hiring Companies (Multi-ATS)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Fetch Hiring Companies (Multi-ATS)": {
+      "main": [
+        [
+          {
+            "node": "2. Extract Unique Company Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Extract Unique Company Domains": {
+      "main": [
+        [
+          {
+            "node": "3. Enrich Live Tech Stack & DNS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Enrich Live Tech Stack & DNS": {
+      "main": [
+        [
+          {
+            "node": "4. Append Qualified Lead to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

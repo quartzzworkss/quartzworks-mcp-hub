@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.quartzzworkss/direct-tech-stack-dns-detector",
+  "description": "Detect 100+ SaaS, cloud, CDN, analytics & CRM technologies via direct DNS + HTTP across exact subdom",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/quartzzworkss/quartzworks-mcp-hub",
+    "source": "github"
+  },
+  "websiteUrl": "https://apify.com/quartzworks/direct-tech-stack-dns-detector",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://quartzworks--direct-tech-stack-dns-detector.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <YOUR_APIFY_API_TOKEN>",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Clay HTTP Enrichment \u2014 Quartz Works Website Tech Stack & DNS Detector ($1.50/1K)",
+  "method": "POST",
+  "url": "https://api.apify.com/v2/acts/quartzworks~direct-tech-stack-dns-detector/run-sync-get-dataset-items",
+  "headers": {
+    "Authorization": "Bearer YOUR_APIFY_API_TOKEN",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "domains": [
+      "{{Domain}}"
+    ],
+    "includeDns": true,
+    "includeHttp": true,
+    "stackDiff": false,
+    "maxItems": 1
+  },
+  "fields_to_extract": [
+    "technologies",
+    "technologies_count",
+    "categories_summary",
+    "mx_records",
+    "linkedin_url",
+    "github_url"
+  ]
+}
