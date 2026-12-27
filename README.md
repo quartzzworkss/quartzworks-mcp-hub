@@ -8,9 +8,9 @@ Lightweight, zero-proxy, stateless **Streamable HTTP MCP servers** hosted on Api
 
 | Server | Vertical | Remote MCP Endpoint (Streamable HTTP) | Exposed Tools |
 | :--- | :--- | :--- | :--- |
-| [Multi-ATS Live Jobs API (Greenhouse, Lever, Ashby & MCP)](https://apify.com/quartzworks/multi-ats-live-jobs-api) | Recruiting / HR | `https://quartzworks--multi-ats-live-jobs-api.apify.actor/mcp` | `search_live_jobs`, `get_company_jobs`, `list_supported_ats` |
-| [App Store ASO Keyword Intel & Rank Tracker (iOS + MCP)](https://apify.com/quartzworks/app-store-aso-keyword-intel) | Mobile Marketing / ASO | `https://quartzworks--app-store-aso-keyword-intel.apify.actor/mcp` | `analyze_aso_keyword`, `get_top_charts`, `check_app_rankings` |
-| [US Federal GovCon Bids, RFPs & Grants API (SAM.gov + MCP)](https://apify.com/quartzworks/us-federal-govcon-bids-api) | GovCon / B2G | `https://quartzworks--us-federal-govcon-bids-api.apify.actor/mcp` | `search_federal_rfps`, `search_incumbent_awards`, `search_federal_grants` |
+| [Multi-ATS Live Jobs API (Greenhouse, Lever, Ashby & MCP)](https://apify.com/quartzworks/multi-ats-live-jobs-api) | Recruiting / HR | `https://quartzworks--multi-ats-live-jobs-api.apify.actor/mcp` | `detect_company_ats`, `search_live_ats_jobs`, `diff_new_hiring_signals` |
+| [App Store ASO Keyword Intel & Rank Tracker (iOS + MCP)](https://apify.com/quartzworks/app-store-aso-keyword-intel) | Mobile Marketing / ASO | `https://quartzworks--app-store-aso-keyword-intel.apify.actor/mcp` | `analyze_aso_keyword`, `track_app_rankings`, `discover_niche_opportunities` |
+| [US Federal GovCon Bids, RFPs & Grants API (SAM.gov + MCP)](https://apify.com/quartzworks/us-federal-govcon-bids-api) | GovCon / B2G | `https://quartzworks--us-federal-govcon-bids-api.apify.actor/mcp` | `search_federal_rfps`, `get_incumbent_awards`, `check_new_bids_since` |
 | [Website Tech Stack & DNS Detector API (Subdomains + MCP)](https://apify.com/quartzworks/direct-tech-stack-dns-detector) | B2B Sales / Technographics | `https://quartzworks--direct-tech-stack-dns-detector.apify.actor/mcp` | `detect_tech_stack`, `filter_domains_by_tech`, `check_dns_saas_stack` |
 | [SEC EDGAR Filings, Insider Trades & XBRL API (Form 4 + MCP)](https://apify.com/quartzworks/sec-edgar-filings-insider-api) | FinTech / Public Markets | `https://quartzworks--sec-edgar-filings-insider-api.apify.actor/mcp` | `get_company_filings`, `get_insider_trades`, `get_company_financials`, `search_sec_filings` |
 

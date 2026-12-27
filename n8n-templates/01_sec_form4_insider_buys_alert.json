@@ -99,7 +99,7 @@
           "mode": "name",
           "value": "#insider-alerts"
         },
-        "text": "={{ 'SEC Form 4 Open-Market Buy: ' + $json.ticker + ' | ' + $json.insider_name + ' (' + $json.insider_title + ') bought ' + $json.shares + ' shs ($' + $json.total_value_usd + ') \u2014 ' + $json.filing_url }}"
+        "text": "={{ 'SEC Form 4 Open-Market Buy: ' + $json.ticker + ' | ' + $json.insider_name + ' (' + ($json.insider_title || 'N/A') + ') bought ' + ($json.shares || 'N/A') + ' shs ($' + ($json.total_value_usd || 'N/A') + ') \u2014 ' + $json.filing_url }}"
       }
     }
   ],

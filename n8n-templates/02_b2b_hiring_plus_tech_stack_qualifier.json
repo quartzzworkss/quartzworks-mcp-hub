@@ -52,7 +52,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"keywords\": [\n    \"python\",\n    \"backend\",\n    \"ai engineer\"\n  ],\n  \"remoteOnly\": true,\n  \"maxItems\": 30\n}",
+        "jsonBody": "{\n  \"keywords\": [\n    \"python\",\n    \"backend\",\n    \"ai engineer\"\n  ],\n  \"workplaceTypes\": [\n    \"remote\"\n  ],\n  \"maxItems\": 30\n}",
         "options": {
           "timeout": 120000
         }
@@ -68,7 +68,7 @@
         140
       ],
       "parameters": {
-        "jsCode": "const seen = new Set();\nfor (const item of $input.all()) {\n  const raw = item.json.company_url || item.json.url || '';\n  try {\n    const host = new URL(raw).hostname.replace(/^www\\./, '');\n    if (host && !host.includes('greenhouse.io') && !host.includes('lever.co') && !host.includes('ashbyhq.com')) {\n      seen.add(host);\n    }\n  } catch (_) {}\n}\nconst domains = Array.from(seen).slice(0, 25);\nreturn [{ json: { domains } }];"
+        "jsCode": "const ATS_HOSTS = [\n  'greenhouse.io', 'lever.co', 'ashbyhq.com', 'workable.com',\n  'smartrecruiters.com', 'personio.de', 'personio.com', 'recruitee.com'\n];\nconst isAtsHost = (h) => ATS_HOSTS.some((ats) => h === ats || h.endsWith('.' + ats));\nconst seen = new Set();\nfor (const item of $input.all()) {\n  let added = false;\n  const raw = item.json.apply_url || '';\n  if (raw) {\n    try {\n      const host = new URL(raw).hostname.toLowerCase().replace(/^www\\./, '');\n      if (host && !isAtsHost(host)) {\n        seen.add(host);\n        added = true;\n      }\n    } catch (_) {}\n  }\n  if (!added) {\n    const slug = String(item.json.company_slug || '').trim().toLowerCase();\n    if (/^[a-z0-9][a-z0-9-]{1,61}$/.test(slug)) {\n      seen.add(`${slug}.com`);\n    }\n  }\n}\nconst domains = Array.from(seen).slice(0, 25);\nif (!domains.length) return [];\nreturn [{ json: { domains } }];"
       }
     },
     {

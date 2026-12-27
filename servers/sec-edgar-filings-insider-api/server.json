@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.quartzzworkss/sec-edgar-filings-insider-api",
-  "description": "Live 10-K/10-Q/8-K filings, parsed Form 4 XML insider trades, normalized US-GAAP/IFRS XBRL & EFTS fu",
+  "description": "Live SEC EDGAR 10-K/10-Q/8-K filings, Form 4 insider trades, XBRL financials & EFTS search.",
   "version": "1.0.0",
   "repository": {
     "url": "https://github.com/quartzzworkss/quartzworks-mcp-hub",

@@ -99,7 +99,7 @@
           "mode": "name",
           "value": "#govcon-rfps"
         },
-        "text": "={{ 'New Federal RFP [' + ($json.naics_code || 'N/A') + ']: ' + $json.title + ' | Agency: ' + $json.agency + ' | Due: ' + ($json.response_deadline || 'TBD') + ' \u2014 ' + $json.url }}"
+        "text": "={{ 'New Federal RFP [' + ($json.naics_code || 'N/A') + ']: ' + $json.title + ' | Agency: ' + ($json.agency || 'N/A') + ' | Due: ' + ($json.response_deadline || 'TBD') + ' \u2014 ' + $json.url }}"
       }
     }
   ],

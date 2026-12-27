@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.quartzzworkss/us-federal-govcon-bids-api",
-  "description": "Live US federal RFPs (SAM.gov), incumbent awards (USAspending.gov) & federal grants (Grants.gov) wit",
+  "description": "Live US federal RFPs (SAM.gov), incumbent awards (USAspending.gov) & grants with NAICS filters.",
   "version": "1.0.0",
   "repository": {
     "url": "https://github.com/quartzzworkss/quartzworks-mcp-hub",

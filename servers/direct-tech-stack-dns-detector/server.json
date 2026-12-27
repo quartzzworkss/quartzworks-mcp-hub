@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.quartzzworkss/direct-tech-stack-dns-detector",
-  "description": "Detect 100+ SaaS, cloud, CDN, analytics & CRM technologies via direct DNS + HTTP across exact subdom",
+  "description": "Detect 100+ SaaS, cloud, CDN, analytics & CRM technologies via direct DNS + HTTP probing.",
   "version": "1.0.0",
   "repository": {
     "url": "https://github.com/quartzzworkss/quartzworks-mcp-hub",

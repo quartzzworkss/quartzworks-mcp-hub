@@ -13,7 +13,7 @@ Publish each `servers/<slug>/server.json` using `mcp-publisher` after pushing `q
 - **Remote MCP URL:** `https://quartzworks--multi-ats-live-jobs-api.apify.actor/mcp`
 - **Auth:** `Bearer Token (Authorization: Bearer <APIFY_API_TOKEN>)`
 - **Short Description:** `Live hiring data across 7 ATS platforms (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Personio, Recruitee).`
-- **Tools:** `search_live_jobs, get_company_jobs, list_supported_ats`
+- **Tools:** `detect_company_ats, search_live_ats_jobs, diff_new_hiring_signals`
 
 ### Actor #2 — `app-store-aso-keyword-intel` (PUBLIC NOW)
 - **Name:** `App Store ASO Keyword Intel & Rank Tracker (iOS + MCP)`
@@ -23,7 +23,7 @@ Publish each `servers/<slug>/server.json` using `mcp-publisher` after pushing `q
 - **Remote MCP URL:** `https://quartzworks--app-store-aso-keyword-intel.apify.actor/mcp`
 - **Auth:** `Bearer Token (Authorization: Bearer <APIFY_API_TOKEN>)`
 - **Short Description:** `Keyword difficulty (0-100), opportunity scores, Top Free/Paid charts & daily rank diffs in 128 MB RAM.`
-- **Tools:** `analyze_aso_keyword, get_top_charts, check_app_rankings`
+- **Tools:** `analyze_aso_keyword, track_app_rankings, discover_niche_opportunities`
 
 ### Actor #3 — `us-federal-govcon-bids-api` (SUBMIT AFTER PUBLISHING ACTOR)
 - **Name:** `US Federal GovCon Bids, RFPs & Grants API (SAM.gov + MCP)`
@@ -33,7 +33,7 @@ Publish each `servers/<slug>/server.json` using `mcp-publisher` after pushing `q
 - **Remote MCP URL:** `https://quartzworks--us-federal-govcon-bids-api.apify.actor/mcp`
 - **Auth:** `Bearer Token (Authorization: Bearer <APIFY_API_TOKEN>)`
 - **Short Description:** `Live US federal RFPs (SAM.gov), incumbent awards (USAspending.gov) & federal grants (Grants.gov) with NAICS filters.`
-- **Tools:** `search_federal_rfps, search_incumbent_awards, search_federal_grants`
+- **Tools:** `search_federal_rfps, get_incumbent_awards, check_new_bids_since`
 
 ### Actor #4 — `direct-tech-stack-dns-detector` (SUBMIT AFTER PUBLISHING ACTOR)
 - **Name:** `Website Tech Stack & DNS Detector API (Subdomains + MCP)`

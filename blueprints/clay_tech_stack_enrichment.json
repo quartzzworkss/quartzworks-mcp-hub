@@ -19,7 +19,7 @@
     "technologies",
     "technologies_count",
     "categories_summary",
-    "mx_records",
+    "dns_mx",
     "linkedin_url",
     "github_url"
   ]
