@@ -25,7 +25,7 @@ Publish each `servers/<slug>/server.json` using `mcp-publisher` after pushing `q
 - **Short Description:** `Keyword difficulty (0-100), opportunity scores, Top Free/Paid charts & daily rank diffs in 128 MB RAM.`
 - **Tools:** `analyze_aso_keyword, track_app_rankings, discover_niche_opportunities`
 
-### Actor #3 — `us-federal-govcon-bids-api` (SUBMIT AFTER PUBLISHING ACTOR)
+### Actor #3 — `us-federal-govcon-bids-api` (PUBLIC NOW)
 - **Name:** `US Federal GovCon Bids, RFPs & Grants API (SAM.gov + MCP)`
 - **Namespace:** `io.github.quartzzworkss/us-federal-govcon-bids-api`
 - **Category:** `GovCon / B2G`
@@ -35,7 +35,7 @@ Publish each `servers/<slug>/server.json` using `mcp-publisher` after pushing `q
 - **Short Description:** `Live US federal RFPs (SAM.gov), incumbent awards (USAspending.gov) & federal grants (Grants.gov) with NAICS filters.`
 - **Tools:** `search_federal_rfps, get_incumbent_awards, check_new_bids_since`
 
-### Actor #4 — `direct-tech-stack-dns-detector` (SUBMIT AFTER PUBLISHING ACTOR)
+### Actor #4 — `direct-tech-stack-dns-detector` (PUBLIC NOW)
 - **Name:** `Website Tech Stack & DNS Detector API (Subdomains + MCP)`
 - **Namespace:** `io.github.quartzzworkss/direct-tech-stack-dns-detector`
 - **Category:** `B2B Sales / Technographics`
@@ -45,7 +45,7 @@ Publish each `servers/<slug>/server.json` using `mcp-publisher` after pushing `q
 - **Short Description:** `Detect 100+ SaaS, cloud, CDN, analytics & CRM technologies via direct DNS + HTTP across exact subdomains.`
 - **Tools:** `detect_tech_stack, filter_domains_by_tech, check_dns_saas_stack`
 
-### Actor #5 — `sec-edgar-filings-insider-api` (SUBMIT AFTER PUBLISHING ACTOR)
+### Actor #5 — `sec-edgar-filings-insider-api` (PUBLIC NOW)
 - **Name:** `SEC EDGAR Filings, Insider Trades & XBRL API (Form 4 + MCP)`
 - **Namespace:** `io.github.quartzzworkss/sec-edgar-filings-insider-api`
 - **Category:** `FinTech / Public Markets`
