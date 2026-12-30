@@ -1,19 +1,67 @@
 {
-  "name": "Daily SEC Form 4 Open-Market Insider Buys Alert to Slack",
+  "name": "Daily SEC Form 4 Open-Market Insider Buys Alert to Slack & Google Sheets",
   "nodes": [
     {
-      "id": "note-setup",
-      "name": "Setup Instructions",
+      "id": "note-overview",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -200,
-        -180
+        -420,
+        -220
       ],
       "parameters": {
-        "content": "## Daily SEC Form 4 Open-Market Insider Buys\n\n1. Create an **HTTP Header Auth** credential in n8n:\n   - Name: `Authorization`\n   - Value: `Bearer YOUR_APIFY_API_TOKEN`\n2. Edit `tickers` in **Fetch SEC Form 4 Insider Buys**.\n3. Connect your Slack credential in **Send Slack Alert**.\n\nUses built-in `HTTP Request` (zero community nodes required) and `onlyNew: true` so you are alerted only on fresh open-market executive buys (Form 4 Code P).",
-        "width": 460,
-        "height": 260
+        "content": "## Daily SEC Form 4 Open-Market Insider Buys (Slack + Sheets)\n\n### How it works\nEvery weekday at 08:30 UTC, this workflow loads your stock watchlist and minimum USD trade threshold, queries official US SEC EDGAR Form 4 XML filings via the `quartzworks/sec-edgar-filings-insider-api` Apify Actor (`onlyOpenMarketBuys: true`, `onlyNew: true`), filters for verified open-market purchases (`transaction_code == \"P\"`) above your minimum dollar threshold, classifies each trade by conviction size (`High Conviction` >= $250K vs `Standard`), and in parallel posts an instant Slack alert and logs the trade into Google Sheets for historical tracking.\n\n### Setup\n1. Create a free Apify account and copy your Personal API Token (Settings -> API & Integrations).\n2. In n8n, create an **HTTP Header Auth** credential (`Name: Authorization`, `Value: Bearer YOUR_APIFY_API_TOKEN`) and assign it to **Fetch SEC Form 4 Insider Buys**.\n3. Connect your **Slack** credential (choose `#insider-alerts`) and your **Google Sheets** credential (select your spreadsheet and sheet tab).\n\n### Customization\n- Edit `tickers`, `daysBack`, and `minTradeUsd` in **Set Watchlist & Threshold** without editing raw JSON.\n- Change the High Conviction threshold inside **Format Trade Summary** or swap Slack for Telegram/Discord/Email.",
+        "width": 540,
+        "height": 480
+      }
+    },
+    {
+      "id": "note-stage-1",
+      "name": "Stage 1: Trigger & Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -40
+      ],
+      "parameters": {
+        "content": "### 1. Schedule & Watchlist Configuration\nRuns Mon–Fri at 08:30 UTC and defines your target tickers, lookback window (`daysBack`), and minimum dollar threshold (`minTradeUsd`) in one editable node.",
+        "width": 500,
+        "height": 140,
+        "color": 7
+      }
+    },
+    {
+      "id": "note-stage-2",
+      "name": "Stage 2: Fetch & Filter",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -40
+      ],
+      "parameters": {
+        "content": "### 2. Live SEC Form 4 Fetch & Qualification\nCalls Apify via native HTTP Request (`timeout: 120000 ms`, `onlyNew: true` FIFO deduplication) and keeps only open-market Code `P` purchases meeting your USD threshold.",
+        "width": 760,
+        "height": 140,
+        "color": 7
+      }
+    },
+    {
+      "id": "note-stage-3",
+      "name": "Stage 3: Alert & Log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -40
+      ],
+      "parameters": {
+        "content": "### 3. Real-Time Slack Alert & Sheets Audit Log\nDelivers formatted alerts to Slack and appends every qualifying insider purchase to Google Sheets in parallel.",
+        "width": 360,
+        "height": 140,
+        "color": 7
       }
     },
     {
@@ -22,8 +70,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        140
+        220,
+        160
       ],
       "parameters": {
         "rule": {
@@ -37,13 +85,54 @@
       }
     },
     {
+      "id": "set-config",
+      "name": "Set Watchlist & Threshold",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        160
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-tickers",
+              "name": "tickers",
+              "value": "={{ [\"NVDA\", \"AAPL\", \"MSFT\", \"META\", \"AMZN\", \"TSLA\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-days",
+              "name": "daysBack",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-usd",
+              "name": "minTradeUsd",
+              "value": 50000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-state-key",
+              "name": "stateKey",
+              "value": "n8n-daily-form4-buys",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
       "id": "http-sec-form4",
       "name": "Fetch SEC Form 4 Insider Buys",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        260,
-        140
+        740,
+        160
       ],
       "parameters": {
         "method": "POST",
@@ -52,7 +141,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"mode\": \"insider_trades\",\n  \"tickers\": [\n    \"NVDA\",\n    \"AAPL\",\n    \"MSFT\",\n    \"META\",\n    \"AMZN\",\n    \"TSLA\"\n  ],\n  \"daysBack\": 7,\n  \"onlyOpenMarketBuys\": true,\n  \"onlyNew\": true,\n  \"stateKey\": \"n8n-daily-form4-buys\",\n  \"maxItems\": 25\n}",
+        "jsonBody": "={{ JSON.stringify({ mode: \"insider_trades\", tickers: $json.tickers, daysBack: $json.daysBack, onlyOpenMarketBuys: true, onlyNew: true, stateKey: $json.stateKey, maxItems: 50 }) }}",
         "options": {
           "timeout": 120000
         }
@@ -60,15 +149,18 @@
     },
     {
       "id": "if-valid-trade",
-      "name": "Filter Valid Insider Buy",
+      "name": "Filter Code P & Min USD",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        540,
-        140
+        1000,
+        160
       ],
       "parameters": {
         "conditions": {
+          "options": {
+            "combinator": "and"
+          },
           "conditions": [
             {
               "leftValue": "={{ $json.transaction_code }}",
@@ -77,9 +169,82 @@
                 "type": "string",
                 "operation": "equals"
               }
+            },
+            {
+              "leftValue": "={{ Number($json.total_value_usd || 0) }}",
+              "rightValue": "={{ Number($('Set Watchlist & Threshold').item.json.minTradeUsd || 50000) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
             }
           ]
         }
+      }
+    },
+    {
+      "id": "set-format",
+      "name": "Format Trade Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1260,
+        160
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fmt-date",
+              "name": "filing_date",
+              "value": "={{ $json.filing_date || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "fmt-ticker",
+              "name": "ticker",
+              "value": "={{ $json.ticker || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "fmt-insider",
+              "name": "insider_name",
+              "value": "={{ $json.insider_name || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "fmt-role",
+              "name": "insider_title",
+              "value": "={{ $json.insider_title || 'Executive / Director' }}",
+              "type": "string"
+            },
+            {
+              "id": "fmt-shares",
+              "name": "shares",
+              "value": "={{ Number($json.shares || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "fmt-usd",
+              "name": "total_value_usd",
+              "value": "={{ Number($json.total_value_usd || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "fmt-tier",
+              "name": "signal_tier",
+              "value": "={{ Number($json.total_value_usd || 0) >= 250000 ? 'High Conviction ($250K+)' : 'Standard' }}",
+              "type": "string"
+            },
+            {
+              "id": "fmt-url",
+              "name": "filing_url",
+              "value": "={{ $json.filing_url || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
       }
     },
     {
@@ -88,7 +253,7 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        820,
+        1580,
         120
       ],
       "parameters": {
@@ -99,12 +264,49 @@
           "mode": "name",
           "value": "#insider-alerts"
         },
-        "text": "={{ 'SEC Form 4 Open-Market Buy: ' + $json.ticker + ' | ' + $json.insider_name + ' (' + ($json.insider_title || 'N/A') + ') bought ' + ($json.shares || 'N/A') + ' shs ($' + ($json.total_value_usd || 'N/A') + ') \u2014 ' + $json.filing_url }}"
+        "text": "={{ '[' + $json.signal_tier + '] SEC Form 4 Buy: ' + $json.ticker + ' | ' + $json.insider_name + ' (' + $json.insider_title + ') bought ' + $json.shares + ' shs ($' + $json.total_value_usd + ') — ' + $json.filing_url }}"
+      }
+    },
+    {
+      "id": "sheets-log",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1580,
+        320
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "InsiderBuys"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
       }
     }
   ],
   "connections": {
     "Daily Schedule (08:30 UTC)": {
+      "main": [
+        [
+          {
+            "node": "Set Watchlist & Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Watchlist & Threshold": {
       "main": [
         [
           {
@@ -119,23 +321,39 @@
       "main": [
         [
           {
-            "node": "Filter Valid Insider Buy",
+            "node": "Filter Code P & Min USD",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter Valid Insider Buy": {
+    "Filter Code P & Min USD": {
+      "main": [
+        [
+          {
+            "node": "Format Trade Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format Trade Summary": {
       "main": [
         [
           {
             "node": "Send Slack Alert",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
           }
-        ],
-        []
+        ]
       ]
     }
   },

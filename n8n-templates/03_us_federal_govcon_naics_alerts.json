@@ -1,19 +1,67 @@
 {
-  "name": "Daily US Federal GovCon RFP Alerts by NAICS Code to Slack",
+  "name": "Daily US Federal GovCon RFP Alerts by NAICS Code to Slack & Google Sheets",
   "nodes": [
     {
-      "id": "note-govcon",
-      "name": "Setup Instructions",
+      "id": "note-overview",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -200,
-        -180
+        -420,
+        -220
       ],
       "parameters": {
-        "content": "## Daily US Federal GovCon RFP Alerts (SAM.gov)\n\n1. Add an **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_API_TOKEN`).\n2. Customize `naicsCodes` (e.g. `541511` Custom Programming, `541512` Systems Design) and `keywords`.\n3. Connect Slack in **Notify GovCon Channel**.\n\nUses `onlyNew: true` so your team receives only newly posted federal solicitations.",
-        "width": 460,
-        "height": 250
+        "content": "## Daily US Federal GovCon RFP Alerts (SAM.gov -> Slack + Sheets)\n\n### How it works\nEvery weekday at 09:00 UTC, this workflow loads your target 6-digit US NAICS codes, keywords, and minimum days-until-deadline margin, queries the official daily GSA/SAM.gov Contract Opportunities feed via the `quartzworks/us-federal-govcon-bids-api` Apify Actor (`mode: bulk_csv_scan`, `onlyNew: true`), filters out notices with too little response time left, classifies each bid by deadline urgency (`Urgent <= 10d` vs `Standard`), and in parallel posts an actionable alert to Slack and appends the opportunity to a Google Sheets bid pipeline.\n\n### Setup\n1. Create a free Apify account and copy your Personal API Token (Settings -> API & Integrations).\n2. In n8n, create an **HTTP Header Auth** credential (`Name: Authorization`, `Value: Bearer YOUR_APIFY_API_TOKEN`) and assign it to **Fetch New Federal RFPs (SAM.gov)**.\n3. Connect your **Slack** credential (choose `#govcon-rfps`) and your **Google Sheets** credential (select your bid tracker spreadsheet).\n\n### Customization\n- Edit `naicsCodes` (e.g. `541511`, `541512`, `541519`), `keywords`, `setAsides` (e.g. `SBA`, `8A`, `SDVOSBC`), and `minDaysUntilDue` inside **Set NAICS & Bid Criteria** without editing raw JSON.\n- Swap Slack for Microsoft Teams, Email, or HubSpot/Salesforce CRM.",
+        "width": 540,
+        "height": 480
+      }
+    },
+    {
+      "id": "note-stage-1",
+      "name": "Stage 1: Trigger & NAICS Criteria",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -40
+      ],
+      "parameters": {
+        "content": "### 1. Daily Schedule & GovCon Target Criteria\nRuns Mon–Fri at 09:00 UTC and defines your NAICS codes, keywords, and minimum days until deadline (`minDaysUntilDue`) in one editable node.",
+        "width": 500,
+        "height": 140,
+        "color": 7
+      }
+    },
+    {
+      "id": "note-stage-2",
+      "name": "Stage 2: SAM.gov Scan & Qualification",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -40
+      ],
+      "parameters": {
+        "content": "### 2. Live SAM.gov / GSA Bulk CSV Scan & Deadline Filter\nCalls Apify via native HTTP Request (`timeout: 120000 ms`, `onlyNew: true` FIFO deduplication) and keeps only active notices with enough days left to prepare a bid.",
+        "width": 760,
+        "height": 140,
+        "color": 7
+      }
+    },
+    {
+      "id": "note-stage-3",
+      "name": "Stage 3: Alert & Bid Tracker",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -40
+      ],
+      "parameters": {
+        "content": "### 3. Slack Alert & Google Sheets Bid Pipeline\nPosts urgency-tagged bid alerts to Slack and logs every new federal RFP to Google Sheets in parallel.",
+        "width": 360,
+        "height": 140,
+        "color": 7
       }
     },
     {
@@ -22,8 +70,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        140
+        220,
+        160
       ],
       "parameters": {
         "rule": {
@@ -37,13 +85,54 @@
       }
     },
     {
+      "id": "set-govcon-config",
+      "name": "Set NAICS & Bid Criteria",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        160
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "gc-naics",
+              "name": "naicsCodes",
+              "value": "={{ [\"541511\", \"541512\", \"541519\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "gc-keywords",
+              "name": "keywords",
+              "value": "={{ [\"cloud\", \"cybersecurity\", \"software\"] }}",
+              "type": "array"
+            },
+            {
+              "id": "gc-min-days",
+              "name": "minDaysUntilDue",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "gc-state-key",
+              "name": "stateKey",
+              "value": "n8n-daily-govcon-it",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
       "id": "http-govcon-rfps",
       "name": "Fetch New Federal RFPs (SAM.gov)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        260,
-        140
+        740,
+        160
       ],
       "parameters": {
         "method": "POST",
@@ -52,7 +141,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"mode\": \"bulk_csv_scan\",\n  \"naicsCodes\": [\n    \"541511\",\n    \"541512\",\n    \"541519\"\n  ],\n  \"keywords\": [\n    \"cloud\",\n    \"cybersecurity\",\n    \"software\"\n  ],\n  \"onlyNew\": true,\n  \"stateKey\": \"n8n-daily-govcon-it\",\n  \"maxItems\": 50\n}",
+        "jsonBody": "={{ JSON.stringify({ mode: \"bulk_csv_scan\", naicsCodes: $json.naicsCodes, keywords: $json.keywords, minDaysUntilDue: $json.minDaysUntilDue, activeOnly: true, anonymizeOfficerName: true, onlyNew: true, stateKey: $json.stateKey, maxItems: 50 }) }}",
         "options": {
           "timeout": 120000
         }
@@ -60,15 +149,18 @@
     },
     {
       "id": "if-has-notice",
-      "name": "Filter Valid Notice",
+      "name": "Filter Valid Active Notice",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        540,
-        140
+        1000,
+        160
       ],
       "parameters": {
         "conditions": {
+          "options": {
+            "combinator": "and"
+          },
           "conditions": [
             {
               "leftValue": "={{ $json.notice_id }}",
@@ -77,18 +169,97 @@
                 "type": "string",
                 "operation": "notEmpty"
               }
+            },
+            {
+              "leftValue": "={{ Number($json.days_until_due ?? 999) }}",
+              "rightValue": "={{ Number($('Set NAICS & Bid Criteria').item.json.minDaysUntilDue || 5) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
             }
           ]
         }
       }
     },
     {
+      "id": "set-format-bid",
+      "name": "Format Bid Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1260,
+        160
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bid-id",
+              "name": "notice_id",
+              "value": "={{ $json.notice_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-title",
+              "name": "title",
+              "value": "={{ $json.title || 'Untitled RFP' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-agency",
+              "name": "agency",
+              "value": "={{ $json.agency || 'Federal Agency' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-naics",
+              "name": "naics_code",
+              "value": "={{ $json.naics_code || 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-setaside",
+              "name": "set_aside",
+              "value": "={{ $json.set_aside || 'Open' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-deadline",
+              "name": "response_deadline",
+              "value": "={{ $json.response_deadline || 'TBD' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-days",
+              "name": "days_until_due",
+              "value": "={{ $json.days_until_due ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-urgency",
+              "name": "urgency_tier",
+              "value": "={{ ($json.days_until_due !== null && $json.days_until_due !== undefined && Number($json.days_until_due) <= 10) ? 'Urgent (<=10d)' : 'Standard' }}",
+              "type": "string"
+            },
+            {
+              "id": "bid-url",
+              "name": "url",
+              "value": "={{ $json.url || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
       "id": "slack-govcon",
-      "name": "Notify GovCon Channel",
+      "name": "Notify GovCon Slack Channel",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        820,
+        1580,
         120
       ],
       "parameters": {
@@ -99,12 +270,49 @@
           "mode": "name",
           "value": "#govcon-rfps"
         },
-        "text": "={{ 'New Federal RFP [' + ($json.naics_code || 'N/A') + ']: ' + $json.title + ' | Agency: ' + ($json.agency || 'N/A') + ' | Due: ' + ($json.response_deadline || 'TBD') + ' \u2014 ' + $json.url }}"
+        "text": "={{ '[' + $json.urgency_tier + '] Federal RFP [' + $json.naics_code + ' | ' + $json.set_aside + ']: ' + $json.title + ' | Agency: ' + $json.agency + ' | Due: ' + $json.response_deadline + ' — ' + $json.url }}"
+      }
+    },
+    {
+      "id": "sheets-govcon",
+      "name": "Log Bid to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1580,
+        320
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "GovCon Pipeline"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
       }
     }
   ],
   "connections": {
     "Daily Schedule (09:00 UTC)": {
+      "main": [
+        [
+          {
+            "node": "Set NAICS & Bid Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set NAICS & Bid Criteria": {
       "main": [
         [
           {
@@ -119,23 +327,39 @@
       "main": [
         [
           {
-            "node": "Filter Valid Notice",
+            "node": "Filter Valid Active Notice",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter Valid Notice": {
+    "Filter Valid Active Notice": {
       "main": [
         [
           {
-            "node": "Notify GovCon Channel",
+            "node": "Format Bid Summary",
             "type": "main",
             "index": 0
           }
         ],
         []
+      ]
+    },
+    "Format Bid Summary": {
+      "main": [
+        [
+          {
+            "node": "Notify GovCon Slack Channel",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Bid to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
